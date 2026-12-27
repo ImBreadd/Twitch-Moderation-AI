@@ -9,6 +9,8 @@ from twitchio.ext import commands
 from sklearn.utils import resample
 import csv
 
+from prediction import BANNABLE, LABELS, predict_label
+
 IRC_TOKEN = os.environ.get('IRC_TOKEN')
 BOT_NICK = os.environ.get('BOT_NICK')
 BOT_PREFIX = os.environ.get('BOT_PREFIX')
@@ -104,11 +106,11 @@ class Bot(commands.Bot):
             message_vectorized = vectorizer.transform([preprocessed_message])
 
             # Use the trained model to predict
-            prediction = model.predict(message_vectorized)
-            print(f"Prediction: {prediction}")
+            prediction = predict_label(model, message_vectorized)
+            print(f"Prediction: {prediction} ({LABELS[prediction]})")
 
             # Take action based on prediction
-            if prediction == 1:
+            if prediction == BANNABLE:
                 # Delete the bannable message
                 message_id = message.tags.get('id', None)
                 if message_id is not None:
