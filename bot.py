@@ -1,70 +1,16 @@
 import os
-import pandas as pd
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.naive_bayes import MultinomialNB
-from sklearn.utils import resample
-import re
+import sys
 import twitchio
 from twitchio.ext import commands
-from sklearn.utils import resample
 import csv
 
-from prediction import BANNABLE, LABELS, predict_label
+from moderation.classifier import DATA_FILE, load_data, preprocess_text, train
+from moderation.prediction import BANNABLE, LABELS, predict_label
 
 IRC_TOKEN = os.environ.get('IRC_TOKEN')
 BOT_NICK = os.environ.get('BOT_NICK')
 BOT_PREFIX = os.environ.get('BOT_PREFIX')
 CHANNEL = os.environ.get('CHANNEL')
-
-#Load and Preprocess Data
-def preprocess_text(text):
-    # Check if text is empty
-    if not text.strip():
-        return ""  # Return empty string
-    # Remove punctuation and special characters
-    text = re.sub(r'[^\w\s]', '', text)
-    # Convert text to lowercase
-    text = text.lower()
-    return text
-
-# Load CSV data
-print("Loading CSV data...")
-df = pd.read_csv('twitch_chat_data.csv', usecols=['user_name', 'message', 'banned'])
-
-# Remove unnamed column
-if 'Unnamed: 0' in df.columns:
-    df.drop(columns=['Unnamed: 0'], inplace=True)
-
-# Handle missing values
-df.dropna(inplace=True)
-
-# Filter out empty documents
-df = df[df['message'] != ""]
-
-# Separate majority and minority classes
-df_majority = df[df['banned'] == 0]
-df_minority = df[df['banned'] == 1]
-
-# Upsample minority class
-df_minority_upsampled = resample(df_minority,
-                                 replace=True,     # sample with replacement
-                                 n_samples=len(df_majority),    # to match majority class
-                                 random_state=42)  # reproducible results
-
-# Combine majority class with upsampled minority class
-df_upsampled = pd.concat([df_majority, df_minority_upsampled])
-
-# Split data into features (X) and target variable (y)
-X_upsampled = df_upsampled['message']
-y_upsampled = df_upsampled['banned']
-
-#Train model
-vectorizer = TfidfVectorizer()
-X_vectorized = vectorizer.fit_transform(X_upsampled)
-
-# Train model
-model = MultinomialNB()
-model.fit(X_vectorized, y_upsampled)
 
 # Function to append data to CSV file
 def append_to_csv(data, filename):
@@ -74,8 +20,10 @@ def append_to_csv(data, filename):
 
 # Create a Twitch client
 class Bot(commands.Bot):
-    def __init__(self):
+    def __init__(self, vectorizer, model):
         super().__init__(token=IRC_TOKEN, prefix='!', initial_channels=[CHANNEL])
+        self.vectorizer = vectorizer
+        self.model = model
 
     #async def delete_message(self, content):
         #chatter = twitchio.PartialUser(channel=CHANNEL, name=BOT_NICK)
@@ -103,10 +51,10 @@ class Bot(commands.Bot):
             print(f"Preprocessed message: {preprocessed_message}")
 
             # Vectorize incoming message
-            message_vectorized = vectorizer.transform([preprocessed_message])
+            message_vectorized = self.vectorizer.transform([preprocessed_message])
 
             # Use the trained model to predict
-            prediction = predict_label(model, message_vectorized)
+            prediction = predict_label(self.model, message_vectorized)
             print(f"Prediction: {prediction} ({LABELS[prediction]})")
 
             # Take action based on prediction
@@ -119,15 +67,15 @@ class Bot(commands.Bot):
                     #await self.delete_message(f"/delete {message_id}")
                     await self._http.delete_chat_messages(
                         IRC_TOKEN, CHANNEL,   )
-                    append_to_csv([author, content, 1], 'twitch_chat_data.csv')
+                    append_to_csv([author, content, 1], DATA_FILE)
                     print(f"Deleted message from {author} as it was deemed bannable.")
                 else:
                     # Append the message to the CSV file with the banned label
-                    append_to_csv([author, content, 1], 'twitch_chat_data.csv')
+                    append_to_csv([author, content, 1], DATA_FILE)
                     print("Message ID not found.")
             else:
                 # Append the message to the CSV file with the unbanned label
-                append_to_csv([author, content, 0], 'twitch_chat_data.csv')
+                append_to_csv([author, content, 0], DATA_FILE)
                 print("Message is allowed.")
 
         except Exception as e:
@@ -137,5 +85,15 @@ class Bot(commands.Bot):
     async def hello(self, ctx: commands.Context):
         await ctx.send(f'Hello {ctx.author.name}!')
 
-bot = Bot()
-bot.run()
+def main():
+    if not IRC_TOKEN or not CHANNEL:
+        sys.exit("IRC_TOKEN and CHANNEL must be set to connect to Twitch.\n"
+                 "To test the model without a token, run web.py instead.")
+    # Train the model on the labelled CSV data
+    print("Loading CSV data...")
+    vectorizer, model = train(load_data())
+    Bot(vectorizer, model).run()
+
+
+if __name__ == '__main__':
+    main()

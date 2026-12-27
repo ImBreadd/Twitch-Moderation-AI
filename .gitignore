@@ -9,3 +9,6 @@ venv/
 
 # Secrets
 .env
+
+# Dataset (real chat messages and usernames)
+/data/*.csv
