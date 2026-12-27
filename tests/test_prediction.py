@@ -4,7 +4,7 @@ import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.naive_bayes import MultinomialNB
 
-from prediction import ALLOWED, BANNABLE, predict_label
+from moderation.prediction import ALLOWED, BANNABLE, predict_label
 
 
 class FakeModel:
