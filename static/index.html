@@ -79,7 +79,8 @@ td { padding: 3px 0; overflow-wrap: anywhere; }
 <main>
   <div id="chat">
     <ul id="log"></ul>
-    <form id="form">
+    <!-- Replaced once the script loads; until then, stop Send reloading the page -->
+    <form id="form" onsubmit="return false">
       <input id="input" maxlength="500" autocomplete="off" placeholder="Send a message" aria-label="Message">
       <button class="btn">Send</button>
     </form>
@@ -103,6 +104,7 @@ td { padding: 3px 0; overflow-wrap: anywhere; }
     </section>
   </aside>
 </main>
+<!-- demo scripts -->
 <script>
 const $ = id => document.getElementById(id);
 const MAX_ROWS = 300;
@@ -111,7 +113,7 @@ let checked = 0, removed = 0, queue = [], playing = false, timer = null;
 let clears = 0, plays = 0;
 let selected = null, pinned = false;
 
-async function api(path, body) {
+async function serverApi(path, body) {
   let response;
   try {
     response = await fetch(path, body && { method: 'POST',
@@ -130,6 +132,8 @@ async function api(path, body) {
   if (!response.ok) throw new Error(data.error);
   return data;
 }
+// The GitHub Pages demo has no server, so docs/demo.js answers instead
+const api = window.demoApi ?? serverApi;
 function showError(error) {
   $('error').textContent = error ? error.message : '';
   $('error').hidden = !error;
@@ -200,7 +204,7 @@ function select(row, r, actual) {
   $('unknown').textContent = !r.words.length
     ? 'The model knows none of these words, so it has nothing to go on and allows the message.'
     : r.unknown.length ? 'Ignored, not in the training data: ' + r.unknown.join(', ') : '';
-  $('actual').textContent = actual ? `Labelled in the dataset as ${actual === 'bannable' ? 'banned' : 'allowed'}.` : '';
+  $('actual').textContent = actual ? `Correct verdict: ${actual === 'bannable' ? 'removed' : 'allowed'}.` : '';
 }
 
 function setPlaying(on) {
