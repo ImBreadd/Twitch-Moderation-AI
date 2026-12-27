@@ -34,6 +34,11 @@ class ExplainTests(unittest.TestCase):
         result = explain(self.vectorizer, self.model, 'zzz hello')
         self.assertEqual(result['unknown'], ['zzz'])
 
+    def test_training_messages_are_cleaned_like_live_ones(self):
+        data = DATA.assign(message=DATA['message'].str.replace('hello', "I'm"))
+        result = explain(*train(data), "I'm")
+        self.assertEqual([w['word'] for w in result['words']], ['im'])
+
     def test_message_with_no_words(self):
         result = explain(self.vectorizer, self.model, '!!!')
         self.assertEqual(result['label'], 'allowed')

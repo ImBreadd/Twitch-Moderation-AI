@@ -37,7 +37,8 @@ def train(df):
     df_upsampled = pd.concat([df_majority, df_minority_upsampled])
 
     vectorizer = TfidfVectorizer()
-    features = vectorizer.fit_transform(df_upsampled['message'])
+    # Clean the text as for live messages, or "I'm" and "im" would not match
+    features = vectorizer.fit_transform(df_upsampled['message'].map(preprocess_text))
     model = MultinomialNB()
     model.fit(features, df_upsampled['banned'])
     return vectorizer, model
