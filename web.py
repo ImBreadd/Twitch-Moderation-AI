@@ -1,16 +1,18 @@
 """Local web interface for watching the moderation model work.
 
-Run `python web.py`, then open http://127.0.0.1:8000. It never connects to
-Twitch and never writes to the training data.
+Run `python web.py` and the page opens in your browser. Opening
+static/index.html directly does not work, as the page needs this server. It
+never connects to Twitch and never writes to the training data.
 """
 import argparse
 import json
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pandas as pd
 
-from moderation.classifier import evaluate, explain, load_data, train
+from moderation.classifier import explain, load_data, train
 
 PAGE = Path(__file__).parent / 'static' / 'index.html'
 MAX_MESSAGE = 500  # Twitch's own limit
@@ -23,7 +25,6 @@ class Demo:
     def __init__(self, df):
         self.df = df
         self.vectorizer, self.model = train(df)
-        self.stats = {'messages': len(df), **evaluate(df)}
 
     def classify(self, message):
         return explain(self.vectorizer, self.model, message)
@@ -58,8 +59,6 @@ def make_handler(demo):
         def do_GET(self):
             if self.path == '/':
                 self.reply(200, PAGE.read_bytes(), 'text/html')
-            elif self.path == '/api/stats':
-                self.reply(200, demo.stats)
             elif self.path == '/api/replay':
                 self.reply(200, demo.replay())
             else:
@@ -91,13 +90,18 @@ def make_handler(demo):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--port', type=int, default=8000)
-    port = parser.parse_args().port
+    parser.add_argument('--no-browser', action='store_true',
+                        help='do not open the page automatically')
+    args = parser.parse_args()
 
     print('Training the model...')
     demo = Demo(load_data())
     # Only listen on this computer: the page serves real chat messages
-    server = ThreadingHTTPServer(('127.0.0.1', port), make_handler(demo))
-    print(f'Open http://127.0.0.1:{port} (Ctrl+C to stop)')
+    server = ThreadingHTTPServer(('127.0.0.1', args.port), make_handler(demo))
+    url = f'http://127.0.0.1:{args.port}'
+    print(f'Open {url} (Ctrl+C to stop)', flush=True)
+    if not args.no_browser:
+        webbrowser.open(url)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

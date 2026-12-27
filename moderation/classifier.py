@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.utils import resample
 
@@ -71,20 +70,4 @@ def explain(vectorizer, model, text):
         'probability': float(probability),
         'words': words,
         'unknown': [t for t in tokens if t not in known],
-    }
-
-
-def evaluate(df):
-    """Train on 80% of the messages and count the results on the other 20%."""
-    training, held_out = train_test_split(
-        df, test_size=0.2, stratify=df['banned'], random_state=42)
-    vectorizer, model = train(training)
-    messages = held_out['message'].map(preprocess_text)
-    flagged = model.predict(vectorizer.transform(messages)) == BANNABLE
-    banned = (held_out['banned'] == BANNABLE).to_numpy()
-    return {
-        'banned': int(banned.sum()),
-        'caught': int((flagged & banned).sum()),
-        'allowed': int((~banned).sum()),
-        'wrongly_flagged': int((flagged & ~banned).sum()),
     }

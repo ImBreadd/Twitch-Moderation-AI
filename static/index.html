@@ -8,57 +8,49 @@
 <style>
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f4f4f6, #111114);
-  --panel: light-dark(#fff, #1a1a1f);
-  --line: light-dark(#dcdce2, #303038);
-  --text: light-dark(#1b1b20, #ececf1);
-  --muted: light-dark(#62626e, #a0a0ad);
-  --accent: light-dark(#5b3fc4, #a996ff);
-  --on-accent: light-dark(#fff, #15121f);
-  --ban: light-dark(#b3261e, #ff8f85);
-  --ban-bg: light-dark(#fdeceb, #38201f);
-  --ok: light-dark(#1c6b45, #74cfa0);
-  --pick: light-dark(#eeebfa, #292538);
+  --bg: light-dark(#f5f5f5, #000);
+  --panel: light-dark(#fff, #111);
+  --line: light-dark(#d4d4d4, #333);
+  --text: light-dark(#000, #fff);
+  --muted: light-dark(#595959, #a6a6a6);
+  --shade: light-dark(#e6e6e6, #2b2b2b);
 }
 * { box-sizing: border-box; }
 body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg);
   color: var(--text); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 12px 20px;
   background: var(--panel); border-bottom: 1px solid var(--line); }
-h1 { font-size: 17px; margin: 0; }
 h2 { font-size: 15px; margin: 0 0 8px; }
 #tally { color: var(--muted); margin-right: auto; font-variant-numeric: tabular-nums; }
 button, input { font: inherit; color: inherit; }
 .btn { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 14px; cursor: pointer; }
-.btn.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.main { background: var(--text); border-color: var(--text); color: var(--panel); }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
 #chat { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); }
 #log { flex: 1; overflow-y: auto; margin: 0; padding: 8px; list-style: none; }
-#empty { padding: 24px 20px; color: var(--muted); max-width: 52ch; }
 .msg { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; width: 100%; padding: 6px 12px;
   margin-bottom: 2px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; }
 .msg:hover { background: var(--bg); }
-.msg.bannable { background: var(--ban-bg); }
-.msg[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--accent); }
-.msg:not(.bannable)[aria-pressed=true] { background: var(--pick); }
+.msg.bannable { background: var(--shade); }
+.msg[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--text); }
 .body { overflow-wrap: anywhere; }
 .user { font-weight: 600; margin-right: 8px; }
 .bannable .text { text-decoration: line-through; color: var(--muted); }
-.verdict { white-space: nowrap; font-size: 13px; line-height: 22px; color: var(--ok); }
-.bannable .verdict { color: var(--ban); font-weight: 600; }
+.verdict { white-space: nowrap; font-size: 13px; line-height: 22px; color: var(--muted); }
+.bannable .verdict { color: var(--text); font-weight: 600; }
 .miss { color: var(--muted); font-weight: 400; }
 form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
 form input { flex: 1; min-width: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
-#error { margin: 0; padding: 8px 20px; background: var(--ban-bg); color: var(--ban); }
+#error { margin: 0; padding: 8px 20px; background: var(--text); color: var(--panel); }
 aside { overflow-y: auto; padding: 20px; }
-section + section { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
 aside p { margin: 0 0 12px; }
 .muted { color: var(--muted); font-size: 14px; }
 #result { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
 #scale { position: relative; height: 10px; border-radius: 5px; background: var(--line); }
-#fill { height: 100%; border-radius: 5px; }
-#scale::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: var(--text); }
+#fill { height: 100%; border-radius: 5px; background: var(--text); }
+/* The outline keeps the halfway mark visible on top of the fill */
+#scale::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: var(--text); outline: 1px solid var(--bg); }
 .ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin: 6px 0 16px; }
 code { font: 13px/1.5 Consolas, monospace; overflow-wrap: anywhere; }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 12px; }
@@ -66,8 +58,8 @@ th { font-size: 13px; font-weight: 400; color: var(--muted); text-align: left; p
 th:first-child { width: 38%; }
 td { padding: 3px 0; overflow-wrap: anywhere; }
 .bar { display: flex; height: 14px; }
-.bar i { display: block; height: 100%; margin-left: 50%; background: var(--ban); border-radius: 0 3px 3px 0; min-width: 2px; }
-.bar i.neg { margin-left: auto; margin-right: 50%; background: var(--ok); border-radius: 3px 0 0 3px; }
+.bar i { display: block; height: 100%; margin-left: 50%; background: var(--text); border-radius: 0 3px 3px 0; min-width: 2px; }
+.bar i.neg { margin-left: auto; margin-right: 50%; background: none; border: 1px solid var(--text); border-radius: 3px 0 0 3px; }
 .dirs { display: flex; justify-content: space-between; }
 [hidden] { display: none !important; }
 @media (max-width: 800px) {
@@ -79,7 +71,6 @@ td { padding: 3px 0; overflow-wrap: anywhere; }
 </head>
 <body>
 <header>
-  <h1>Moderation bot</h1>
   <span id="tally">No messages checked yet</span>
   <button class="btn" id="clear">Clear</button>
   <button class="btn main" id="play">Replay chat</button>
@@ -87,7 +78,6 @@ td { padding: 3px 0; overflow-wrap: anywhere; }
 <p id="error" role="alert" hidden></p>
 <main>
   <div id="chat">
-    <p id="empty">Type a message below to see whether the bot would remove it, or choose Replay chat to watch it work through real messages from your dataset.</p>
     <ul id="log"></ul>
     <form id="form">
       <input id="input" maxlength="500" autocomplete="off" placeholder="Send a message" aria-label="Message">
@@ -111,11 +101,6 @@ td { padding: 3px 0; overflow-wrap: anywhere; }
         <p class="muted" id="actual"></p>
       </div>
     </section>
-    <section>
-      <h2>How reliable it is</h2>
-      <p id="stats" class="muted">Loading</p>
-      <p class="muted">Replayed messages were part of the training data, and one in four is a banned message, far more than in real chat. Expect it to look better there than it would live.</p>
-    </section>
   </aside>
 </main>
 <script>
@@ -134,7 +119,14 @@ async function api(path, body) {
   } catch {
     throw new Error("Can't reach the server. Check that web.py is still running.");
   }
-  const data = await response.json();
+  const text = await response.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`This page isn't connected to web.py. Run web.py and use the page it opens, not a file preview. `
+      + `(HTTP ${response.status}: ${text.slice(0, 80)})`);
+  }
   if (!response.ok) throw new Error(data.error);
   return data;
 }
@@ -158,7 +150,6 @@ async function check(user, message, actual) {
   const banned = result.label === 'bannable';
   checked++; removed += banned;
   $('tally').textContent = `${checked} checked, ${removed} removed`;
-  $('empty').hidden = true;
 
   const row = el('button', 'msg ' + result.label);
   row.type = 'button';
@@ -190,7 +181,6 @@ function select(row, r, actual) {
   const banned = r.label === 'bannable';
   $('result').textContent = `${banned ? 'Removed' : 'Allowed'}: ${percent(r.probability)} likely bannable`;
   $('fill').style.width = r.probability * 100 + '%';
-  $('fill').style.background = banned ? 'var(--ban)' : 'var(--ok)';
   $('pre').textContent = r.preprocessed.trim() || '(nothing left after removing punctuation)';
 
   const largest = Math.max(...r.words.map(w => Math.abs(w.weight)), 1e-9);
@@ -239,7 +229,7 @@ $('clear').onclick = () => {
   checked = removed = 0; selected = null; pinned = false;
   $('log').replaceChildren();
   $('tally').textContent = 'No messages checked yet';
-  $('empty').hidden = $('hint').hidden = false;
+  $('hint').hidden = false;
   $('detail').hidden = true;
   showError(null);
 };
@@ -251,9 +241,6 @@ $('form').onsubmit = async event => {
   try { await check('you', message); }
   catch (error) { $('input').value = message; showError(error); }
 };
-api('/api/stats').then(s => {
-  $('stats').textContent = `Tested on messages it had not seen, the model caught ${s.caught} of ${s.banned} banned messages and wrongly removed ${s.wrongly_flagged} of ${s.allowed.toLocaleString()} normal ones.`;
-}).catch(showError);
 </script>
 </body>
 </html>
