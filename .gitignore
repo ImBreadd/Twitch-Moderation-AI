@@ -1,0 +1,11 @@
+# Visual Studio
+.vs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets
+.env
